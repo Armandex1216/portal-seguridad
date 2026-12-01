@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2be6a"/><stop offset=".55" stop-color="#c39531"/><stop offset="1" stop-color="#8f6a1c"/></linearGradient></defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1a1917"/>
+  <!-- hoja de examen -->
+  <rect x="15" y="12" width="34" height="42" rx="4" fill="#fffbf2"/>
+  <!-- clip -->
+  <rect x="24" y="8" width="16" height="8" rx="3" fill="url(#g)"/>
+  <!-- casillas marcadas -->
+  <rect x="20" y="22" width="6" height="6" rx="1.5" fill="url(#g)"/>
+  <rect x="29" y="23.5" width="14" height="3" rx="1.5" fill="#8d8a83"/>
+  <rect x="20" y="32" width="6" height="6" rx="1.5" fill="url(#g)"/>
+  <rect x="29" y="33.5" width="14" height="3" rx="1.5" fill="#8d8a83"/>
+  <rect x="20" y="42" width="6" height="6" rx="1.5" fill="none" stroke="#8d8a83" stroke-width="1.5"/>
+  <rect x="29" y="43.5" width="10" height="3" rx="1.5" fill="#8d8a83"/>
+  <!-- check grande -->
+  <circle cx="47" cy="47" r="10" fill="#2f8a57" stroke="#1a1917" stroke-width="2.5"/>
+  <path d="M42 47.2 l3.4 3.4 l6.6 -7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
