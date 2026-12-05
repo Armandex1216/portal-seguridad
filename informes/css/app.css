@@ -67,3 +67,12 @@
 
 .toportal{display:block;margin:auto 12px 10px;padding:10px 12px;border-radius:12px;color:#d9d2c3;font-weight:700;font-size:13px;text-decoration:none;border:1px solid rgba(232,201,127,.25)}
 .toportal:hover{color:var(--gold2);border-color:var(--gold)}
+
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:14px}
+.sgrp{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fffdf8}
+.sgrp h4{margin:0 0 8px;font-family:Oswald;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold3)}
+.sgrp .slot+.slot{margin-top:8px}
+.dlg+.dlg{margin-top:16px}.dlg h4{margin:0 0 8px;font-family:Oswald;font-size:15px;letter-spacing:.04em;color:var(--ink)}
+.dl[disabled]{opacity:.45;cursor:not-allowed}
+.seg button[disabled]{opacity:.4;cursor:not-allowed}
+.higs{display:grid;gap:8px}

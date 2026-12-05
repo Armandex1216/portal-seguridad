@@ -57,7 +57,12 @@ function clasificar(comunidad, lugar, region) {
 }
 
 /* ---------- utilidades de hojas ---------- */
-function aoaOf(XLSX, ws) { return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }); }
+function aoaOf(XLSX, ws) {
+  // siempre desde A1, para que los índices de columna sean absolutos (A=0, B=1, …)
+  if (!ws || !ws['!ref']) return [];
+  const r = XLSX.utils.decode_range(ws['!ref']); r.s.c = 0; r.s.r = 0;
+  return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', range: r });
+}
 function findHeader(aoa, must) {
   for (let i = 0; i < Math.min(aoa.length, 30); i++) { const r = aoa[i].map(key); if (must.every(m => r.some(c => c === m || c.startsWith(m)))) return i; }
   return -1;
@@ -178,7 +183,7 @@ function conteo16(personas, region, sexoFix) {
   return v;
 }
 /* devuelve filas del Anexo A: titular + contratistas (orden alfabético) */
-function anexoA(fl, unidadId, cfg) {
+function anexoA(fl, unidadId, cfg, ordenPrevio) {
   cfg = cfg || {}; const U = UNIDADES[unidadId];
   const rucs = {}, disp = {}; for (const [k, v] of Object.entries(Object.assign({}, RUCS, cfg.rucs || {}))) { rucs[key(k)] = v; disp[key(k)] = clean(k); } delete rucs[key(TITULAR.nombre)];
   const ciaPers = fl.cia.filter(p => p.cat === 'E' || p.cat === 'O');
@@ -194,7 +199,12 @@ function anexoA(fl, unidadId, cfg) {
     if (!ruc && nombre) ruc = rucs[key(nombre)] || '';
     if (!ruc) ruc = visRuc[key(e.nombre)] || '';
     return { tipo: 'EMPRESA CONEXA', ruc, nombre: nombre || e.nombre.toUpperCase(), fuente: e.nombre, v: conteo16(e.pers, U.region, cfg.sexoFix) };
-  }).sort((a, b) => key(a.nombre).localeCompare(key(b.nombre)));
+  });
+  // mismo orden del Anexo A anterior; las empresas nuevas van al final en orden alfabético
+  const ord = (ordenPrevio || []).filter(o => !esTitular(o.nombre) && key(o.nombre) !== key(TITULAR.nombre));
+  const pos = x => { let i = ord.findIndex(o => key(o.nombre) === key(x.nombre)); if (i < 0) i = matchEmpresa(x.nombre, ord.map(o => o.nombre)); if (i < 0 && x.fuente) i = matchEmpresa(x.fuente, ord.map(o => o.nombre)); return i; };
+  for (const x of cont) { const i = pos(x); if (i >= 0) { x.nombre = ord[i].nombre; if (!x.ruc && ord[i].ruc) x.ruc = ord[i].ruc; } x._o = i < 0 ? 1e6 : i; }
+  cont.sort((a, b) => a._o - b._o || key(a.nombre).localeCompare(key(b.nombre)));
   return rows.concat(cont);
 }
 
@@ -241,14 +251,18 @@ function leerAnexosPrevios(XLSX, wb) {
   const my = tit.match(/(20\d\d)/); if (my) res.anio = +my[1];
   const h = a.findIndex(r => key(r[2]) === 'ENERO'); if (h < 0) return null;
   for (let i = h + 1; i < a.length; i++) {
-    const r = a[i]; const n = clean(r[17]) || clean(r[1]);
+    const r = a[i]; const n = clean(r[17]) ? String(r[17]) : String(r[1] || '');
     if (/^TOTAL/.test(key(r[1])) || /^TOTAL/.test(key(r[17]))) break;
-    if (!n || /^=/.test(n)) continue;
+    if (!clean(n) || /^=/.test(n)) continue;
     res.companias.push({ nombre: n, meses: Array.from({ length: 12 }, (_, k) => num(r[2 + k])) });
   }
   // último mes con datos
   let last = 0; for (let k = 0; k < 12; k++) if (res.companias.some(c => c.meses[k] > 0)) last = k + 1;
   res.mes = last;
+  // orden y nombres del Anexo A anterior
+  const sA = wb.SheetNames.find(n => key(n) === 'ANEXO A');
+  res.ordenA = [];
+  if (sA) { const b = aoaOf(XLSX, wb.Sheets[sA]); for (let i = 6; i < b.length; i++) { if (/^TOTAL/.test(key(b[i][1]))) break; const nm = String(b[i][3] || '').trim(); if (nm) res.ordenA.push({ nombre: nm, ruc: b[i][2] }); } }
   // acumulados del Anexo 28
   const s28 = findSheet(wb, [/ANEXO 28/]);
   if (s28) {
@@ -306,14 +320,36 @@ function inspecciones(rows, unidadId, year, month) {
 }
 
 /* ---------- CPI ---------- */
-function leerCpiArea(XLSX, wb) {
-  const ws = wb.Sheets[wb.SheetNames[0]]; const a = aoaOf(XLSX, ws);
+/* CPI de un área. Usa la hoja resumen del mes ("FORMATO DE PUNTUACIÓN POR ÁREAS : AREA Y EC."), que ya pondera
+   el área con su contratista (p. ej. Mantenimiento 90 % + MITTA 10 %) y trae la población. Si no existe, usa la primera hoja. */
+function hojaResumenCpi(wb) {
+  return wb.SheetNames.find(n => { const a = aoaOf(XLSX_(), wb.Sheets[n]).slice(0, 4).map(r => r.join(' ')).join(' '); return /PUNTACION POR AREAS|PUNTUACION POR AREAS/.test(key(a)); });
+}
+let _X = null; const XLSX_ = () => _X;
+function leerCpiArea(XLSX, wb, wbFirst) {
+  _X = XLSX;
+  const w1 = wbFirst || wb; const a1 = aoaOf(XLSX, w1.Sheets[w1.SheetNames[0]]);
   let area = '', mes = '';
-  for (const r of a.slice(0, 12)) for (const c of r) { const k = key(c); if (k.startsWith('AREA/EC')) area = clean(String(c).split(':').slice(1).join(':')); if (k.startsWith('FECHA:')) mes = clean(String(c).split(':')[1]); }
-  // P10, P13, P17, P20 (R.FINAL) y P27 total; se buscan por los títulos I–IV
-  const P = 15; const find = re => { for (let i = 0; i < a.length; i++) if (re.test(key(a[i][0]))) { for (let j = i; j < i + 4 && j < a.length; j++) if (typeof a[j][P] === 'number') return a[j][P]; } return null; };
-  const v = [find(/^I\. CUMPLIMIENTO/), find(/^II\. SEGUIMIENTO/), find(/^III\. ENTREVISTAS/), find(/^IV\. REVISION/)];
-  return { area, mes, v, total: v.reduce((s, x) => s + (x || 0), 0) };
+  for (const r of a1.slice(0, 12)) for (const c of r) { const k = key(c); if (k.startsWith('AREA/EC')) area = clean(String(c).split(':').slice(1).join(':')); if (k.startsWith('FECHA:')) mes = clean(String(c).split(':')[1]); }
+  const find = (a, re, P) => { for (let i = 0; i < a.length; i++) if (re.test(key(a[i][0]) + ' ' + key(a[i][1]))) { for (let j = i; j < i + 4 && j < a.length; j++) if (typeof a[j][P] === 'number') return a[j][P]; } return null; };
+  const RX = [/I\. CUMPLIMIENTO/, /II\. SEGUIMIENTO/, /III\. ENTREVISTAS/, /IV\. REVISION/];
+  let v = RX.map(re => find(a1, new RegExp('^' + re.source), 15)), poblacion = null, combinado = false, partes = [];
+  const hr = hojaResumenCpi(wb);
+  if (hr) {
+    const a = aoaOf(XLSX, wb.Sheets[hr]);
+    const filas = RX.map(re => a.find(r => re.test(key(r[1]))));
+    if (filas.every(Boolean)) {
+      // última columna numérica de cada fila = promedio ponderado final
+      const last = r => { for (let j = r.length - 1; j >= 2; j--) if (typeof r[j] === 'number') return r[j]; return null; };
+      const vv = filas.map(last); if (vv.every(x => x != null)) { v = vv; combinado = true; }
+    }
+    // tabla de población: filas con nombre en B, número en C y peso en D, cerrada por la suma
+    const pi = a.findIndex((r, i) => i > 11 && typeof r[2] === 'number' && typeof r[3] === 'number' && clean(r[1]));
+    if (pi >= 0) { let tot = 0; for (let i = pi; i < a.length && typeof a[i][2] === 'number'; i++) { if (/^TOTAL/.test(key(a[i][1])) || !clean(a[i][1])) { tot = a[i][2]; break; } partes.push({ nombre: clean(a[i][1]), n: a[i][2] }); tot += 0; }
+      poblacion = tot || partes.reduce((s, x) => s + x.n, 0); }
+  }
+  if (!mes && hr) mes = hr;
+  return { area, mes, v, total: v.reduce((s, x) => s + (+x || 0), 0), poblacion, combinado, partes, hoja: hr || '' };
 }
 const CPI_AREAS = [['MANTENIMIENTO', /MANTEN/], ['MEDIO AMBIENTE', /MEDIO AMB/], ['GESTIÓN HUMANA', /GESTION HUMANA|GEST\. HUMANA|RECURSOS HUMANOS/], ['LOGISTICA', /LOGIST/], ['PLAN/INFRA', /PLANEAM|INFRAEST/], ['PROYECTOS', /PROYECT/], ['SEG. CIVIL', /SEGURIDAD CIVIL|SEG\. CIVIL|SSCC/], ['SALUD E HIGIENE', /SALUD/], ['GESTIÓN SOCIAL', /GESTION SOCIAL|RELAC/], ['GEOLOGÍA BF', /GEOLOG/], ['TECNOLOGÍA', /TECNOLOG/]];
 function areaCpiIdx(area) { const k = key(area); return CPI_AREAS.findIndex(([, re]) => re.test(k)); }
@@ -355,7 +391,7 @@ function construirMes(unidadId, year, month, ent, cfg) {
   if (prev && prev.mes === month) warn.push('Los anexos cargados ya son de ' + mesCap(month) + ': se regenera el mes y los acumulados se recalculan descontando lo que ese archivo tenía en el mes.');
   if (prev && prev.mes < month - 1) warn.push('Los anexos cargados llegan hasta ' + mesCap(prev.mes) + ' y falta ' + mesCap(month - 1) + ': los acumulados podrían quedar incompletos.');
   const lista = prev ? prev.companias.map(c => c.nombre) : [];
-  const A = anexoA(ent.fl, unidadId, cfg);
+  const A = anexoA(ent.fl, unidadId, cfg, ent.previo && ent.previo.ordenA);
   const HH = horasHombre(ent.fl, unidadId, year, month, lista, cfg);
   // eventos por empresa
   const evs = (ent.eventos || []).filter(e => e.clase !== 'NO');

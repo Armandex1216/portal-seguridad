@@ -90,30 +90,21 @@
    <section class="tab hide" id="t-mensual">
     <div class="card">
      <div class="mtop">
-      <div class="seg" id="mUni" role="group" aria-label="Unidad"><button data-u="PALLANCATA" class="on">Pallancata</button><button data-u="SELENE">Selene</button></div>
-      <div class="row"><label class="small" for="mMes" style="margin:0">Mes</label><select id="mMes" class="inp sm"></select><input id="mAnio" type="number" class="inp sm" style="width:96px" aria-label="Año"></div>
-      <div class="steps-h" id="mSteps"><button data-s="1" class="on"><i>1</i>Archivos</button><button data-s="2"><i>2</i>Revisión</button><button data-s="3"><i>3</i>Textos del informe</button><button data-s="4"><i>4</i>Descargas</button></div>
+      <div class="row"><label class="small" for="mMes" style="margin:0">Mes del informe</label><select id="mMes" class="inp sm"></select><input id="mAnio" type="number" class="inp sm" style="width:96px" aria-label="Año"></div>
+      <div class="steps-h" id="mSteps"><button data-s="1" class="on"><i>1</i>Documentos</button><button data-s="2"><i>2</i>Revisión</button><button data-s="3"><i>3</i>Textos del informe</button><button data-s="4"><i>4</i>Entregables</button></div>
      </div>
+     <div class="mtop hide" id="mUniWrap" style="margin-top:14px;justify-content:flex-start"><span class="small" style="font-weight:700">Unidad que estás revisando:</span><div class="seg" id="mUni" role="group" aria-label="Unidad"><button data-u="PALLANCATA" class="on">Pallancata</button><button data-u="SELENE">Selene</button></div><span class="small muted">El CPI es común a las dos.</span></div>
     </div>
 
     <!-- paso 1 -->
     <div class="mstep" id="m1">
-     <div class="g2e">
-      <div class="card"><span class="lbl">Archivos del mes</span>
-       <div class="drop" id="mDrop"><input type="file" id="mFile" multiple accept=".xls,.xlsx,.docx,.jpg,.jpeg,.png" aria-label="Seleccionar archivos">
-        <div class="ic">⇪</div><b>Arrastra aquí todos los archivos</b><span class="small muted">en cualquier orden · el sistema reconoce cada uno</span></div>
-       <div class="slots" id="mSlots"></div>
-      </div>
-      <div class="card"><span class="lbl">¿Qué necesito?</span>
-       <ul class="steps" style="max-width:none">
-        <li><span class="ic2">FL</span><div><b>Fuerza laboral</b> del mes (obligatorio): clasifica LOCAL / REGIONAL / NACIONAL / EXTRANJERO y calcula las horas hombre.</div></li>
-        <li><span class="ic2">A</span><div><b>Anexos del mes anterior</b> (recomendado): trae los acumulados del año. Si ya guardaste el mes anterior aquí, se toman de Supabase.</div></li>
-        <li><span class="ic2">CE</span><div><b>ConsultaEvento</b> (accidentes e incidentes del mes) e <b>INPListaExcel</b> (inspecciones planeadas).</div></li>
-        <li><span class="ic2">%</span><div><b>CPI</b>: los CPI de cada área, o el CPI consolidado. Opcional: el informe de salud e higiene (.docx) y fotos de higiene.</div></li>
-       </ul>
-      </div>
+     <div class="card">
+      <div class="drop" id="mDrop"><input type="file" id="mFile" multiple accept=".xls,.xlsx,.docx,.pptx,.jpg,.jpeg,.png" aria-label="Seleccionar archivos">
+       <div class="ic">⇪</div><b>Arrastra aquí la carpeta «DOCUMENTACION REQUERIDA» completa</b><span class="small muted">o los archivos sueltos, en cualquier orden · el sistema reconoce cada documento y la unidad</span></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><label class="btn btn-line small" style="cursor:pointer">📁 Elegir carpeta<input type="file" id="mDir" webkitdirectory multiple style="display:none"></label><span class="small" id="mFalta"></span></div>
+      <div class="slots sgrid" id="mSlots"></div>
      </div>
-     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-gold" id="mGo1" disabled>Calcular y revisar →</button></div>
+     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-gold" id="mGo1" disabled>Calcular las dos unidades →</button></div>
     </div>
 
     <!-- paso 2 -->
@@ -137,7 +128,7 @@
     <!-- paso 3 -->
     <div class="mstep hide" id="m3">
      <div class="card"><h3 class="ttl">Firma y datos generales</h3>
-      <div class="g3"><div><label class="small" for="tFirm">Presentado por</label><input id="tFirm" class="inp sm"></div><div><label class="small" for="tCargo">Cargo</label><input id="tCargo" class="inp sm"></div><div><label class="small" for="tCpiTxt">Texto del CPI</label><input id="tCpiTxt" class="inp sm"></div></div>
+      <div class="g3"><div><label class="small" for="tFirm">Presentado por</label><input id="tFirm" class="inp sm"></div><div><label class="small" for="tCargo">Cargo</label><input id="tCargo" class="inp sm"></div><div><label class="small" for="tCpiTxt">CPI del mes (%)</label><input id="tCpiTxt" class="inp sm"></div></div>
       <div class="g4" style="margin-top:10px"><div><label class="small" for="tDap">Daños a la propiedad (mes)</label><input id="tDap" type="number" class="inp sm" value="0"></div><div><label class="small" for="tDapA">Daños a la propiedad (acum.)</label><input id="tDapA" type="number" class="inp sm" value="0"></div>
        <div><label class="small" for="tEo">Enfermedades ocup. (mes)</label><input id="tEo" type="number" class="inp sm" value="0"></div><div><label class="small" for="tEoA">Enfermedades ocup. (acum.)</label><input id="tEoA" type="number" class="inp sm" value="0"></div></div>
      </div>
@@ -148,8 +139,8 @@
     <!-- paso 4 -->
     <div class="mstep hide" id="m4">
      <div class="card"><h3 class="ttl">Entregables del mes <small id="mDlInfo"></small></h3>
-      <div class="dlgrid" id="mDl"></div>
-      <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn btn-gold grow" id="mZip">⬇ Descargar todo (.zip)</button><button class="btn btn-line" id="mSave">💾 Guardar en Supabase</button></div>
+      <div id="mDl"></div>
+      <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn btn-gold grow" id="mZip">⬇ Descargar todo (.zip)</button><button class="btn btn-line" id="mSave">💾 Guardar las dos unidades en Supabase</button></div>
       <div class="small" id="mMsg" role="status" style="margin-top:10px;min-height:1.4em"></div>
      </div>
      <div class="g2e"><div class="card"><h3 class="ttl">CPI del mes por área</h3><img id="cpiImg1" alt="Gráfico CPI por área" class="chartimg"></div><div class="card"><h3 class="ttl">CPI del año</h3><img id="cpiImg2" alt="Gráfico CPI anual" class="chartimg"></div></div>
@@ -215,6 +206,7 @@
 <script src="js/mensual-xlsx.js"></script>
 <script src="js/docgen.js"></script>
 <script src="js/charts.js"></script>
+<script src="js/ppt.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
