@@ -1,13 +1,16 @@
 {
   "redirects": [
     { "source": "/presentaciones", "destination": "/presentaciones/", "permanent": false },
-    { "source": "/evaluaciones", "destination": "/evaluaciones/", "permanent": false }
+    { "source": "/evaluaciones", "destination": "/evaluaciones/", "permanent": false },
+    { "source": "/informes", "destination": "/informes/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/presentaciones/", "destination": "https://diapositivas-seguridad.vercel.app/" },
     { "source": "/presentaciones/:path*", "destination": "https://diapositivas-seguridad.vercel.app/:path*" },
     { "source": "/evaluaciones/", "destination": "https://examenes-seguridad-industrial.vercel.app/" },
-    { "source": "/evaluaciones/:path*", "destination": "https://examenes-seguridad-industrial.vercel.app/:path*" }
+    { "source": "/evaluaciones/:path*", "destination": "https://examenes-seguridad-industrial.vercel.app/:path*" },
+    { "source": "/informes/", "destination": "https://informes-seguridad.vercel.app/" },
+    { "source": "/informes/:path*", "destination": "https://informes-seguridad.vercel.app/:path*" }
   ],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },

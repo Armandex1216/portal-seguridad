@@ -16,6 +16,7 @@
   ],
   "shortcuts": [
     { "name": "Presentaciones", "url": "/presentaciones/", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Panel de evaluaciones", "url": "/evaluaciones/admin", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Panel de evaluaciones", "url": "/evaluaciones/admin", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Informes", "url": "/informes/", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
