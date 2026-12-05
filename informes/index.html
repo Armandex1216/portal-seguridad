@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a1917">
+<meta name="robots" content="noindex">
+<title>Informes de Seguridad · Pallancata – Selene</title>
+<link rel="icon" type="image/png" href="assets/img/logo-mark.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="adm">
+<div id="app">
+ <aside class="side">
+  <div class="brand"><img src="assets/img/logo-hochschild-blanco.png" alt="Hochschild Mining"><span>Informes de<br><b>Seguridad</b></span></div>
+  <nav>
+   <button data-t="semanal" class="on">📊 <span class="lbl2">Informe semanal</span></button>
+   <button data-t="mensual">📅 <span class="lbl2">Informe mensual</span></button>
+   <button data-t="historial">🗂 <span class="lbl2">Historial</span></button>
+   <button data-t="config">⚙ <span class="lbl2">Configuración</span></button>
+  </nav>
+  <a class="toportal" href="../">← Portal de Seguridad</a>
+  <div class="acct" id="acct"></div>
+ </aside>
+ <main class="main">
+  <header class="mhero">
+   <div class="row">
+    <div><span class="chip" id="chip">Seguridad Industrial · U.M. Pallancata – Selene</span>
+     <h1 id="hTit" style="margin-top:14px">Informe <span>semanal</span> de seguridad</h1>
+     <p id="hSub"></p></div>
+    <div class="wk" aria-live="polite"><small id="wkL">Semana</small><b id="wkW">—</b><span id="wkR">Carga ConsultaEvento para empezar</span></div>
+   </div>
+  </header>
+  <div class="body">
+
+   <!-- ======================= SEMANAL ======================= -->
+   <section class="tab" id="t-semanal">
+    <div class="g2c">
+     <div class="card">
+      <span class="lbl">1 · Archivos</span>
+      <div class="drop" id="sDrop"><input type="file" id="sFile" multiple accept=".xls,.xlsx" aria-label="Seleccionar archivos">
+       <div class="ic">⇪</div><b>ConsultaEvento de Safety HOC</b><span class="small muted">Acumulado del año. Opcional: el reporte semanal anterior (.xlsx) para continuar pendientes.</span></div>
+      <div class="slots" id="sSlots"></div>
+      <span class="lbl" style="margin-top:18px">2 · Semana del reporte</span>
+      <div class="g3">
+       <div><label class="small" for="sDesde">Desde (lunes)</label><input type="date" id="sDesde" class="inp sm"></div>
+       <div><label class="small" for="sHasta">Hasta (domingo)</label><input type="date" id="sHasta" class="inp sm"></div>
+       <div><label class="small" for="sUnidad">Unidad / Site</label><input id="sUnidad" class="inp sm" value="Pallancata-Selene"></div>
+      </div>
+      <p class="small muted" id="sSemInfo" style="margin:8px 0 0"></p>
+      <div class="row" style="margin-top:16px;flex-wrap:wrap">
+       <button class="btn btn-gold grow" id="sGo" disabled>⬇ Descargar Excel del reporte</button>
+       <button class="btn btn-line" id="sSave" disabled>💾 Guardar</button>
+      </div>
+      <div class="small" id="sMsg" role="status" style="margin-top:10px;min-height:1.4em"></div>
+     </div>
+     <div>
+      <div class="card empty" id="sEmpty">
+       <div class="ic">▦</div><h3 class="osw" style="text-transform:uppercase">Reporte semanal dominical</h3>
+       <ul class="steps">
+        <li><span class="ic2">1</span><div>Sube el <b>ConsultaEvento</b> acumulado del año: la sección <b>5. Resumen Safety HOC</b> y sus gráficos se calculan solos.</div></li>
+        <li><span class="ic2">2</span><div>Completa abajo lo manual: pendientes, eventos, <b>actividades críticas con foto</b>, visitas, % OTO/OPT/IG y DNV.</div></li>
+        <li><span class="ic2">3</span><div>Descarga el Excel en el formato oficial, listo para enviar por correo.</div></li>
+       </ul>
+      </div>
+      <div id="sPrev" class="hide">
+       <div class="kpis" id="sKpis"></div>
+       <div class="card" style="margin-top:14px"><h3 class="ttl">5.1 Hallazgos por área y empresa <small id="sTotN"></small></h3><div class="hbars" id="sBars"></div></div>
+      </div>
+     </div>
+    </div>
+    <div id="sForm" class="hide">
+     <div class="card"><h3 class="ttl">1. Seguimiento de la semana anterior <small>pendientes y compromisos de la reunión del lunes</small></h3><div id="fPend"></div></div>
+     <div class="card"><h3 class="ttl">2. Accidentes e incidentes <small id="fEvInfo">eventos de la semana</small></h3><div id="fEv"></div></div>
+     <div class="card"><h3 class="ttl">3. Actividades críticas supervisadas <small>con foto · hasta 2 por actividad</small></h3><div id="fAct"></div></div>
+     <div class="card"><h3 class="ttl">4. Visitas inspectivas de la autoridad</h3><div id="fVis"></div></div>
+     <div class="g2e">
+      <div class="card"><h3 class="ttl">5.3 Avance de herramientas de gestión <small>% del mes en curso</small></h3>
+       <div class="g3"><div><label class="small" for="aOTO">OTO (%)</label><input id="aOTO" type="number" step="0.1" class="inp sm"></div>
+        <div><label class="small" for="aOPT">OPT (%)</label><input id="aOPT" type="number" step="0.1" class="inp sm"></div>
+        <div><label class="small" for="aIG">IG (%)</label><input id="aIG" type="number" step="0.1" class="inp sm"></div></div></div>
+      <div class="card"><h3 class="ttl">6. Auditorías DNV</h3><div id="fDnv"></div></div>
+     </div>
+    </div>
+   </section>
+
+   <!-- ======================= MENSUAL ======================= -->
+   <section class="tab hide" id="t-mensual">
+    <div class="card">
+     <div class="mtop">
+      <div class="seg" id="mUni" role="group" aria-label="Unidad"><button data-u="PALLANCATA" class="on">Pallancata</button><button data-u="SELENE">Selene</button></div>
+      <div class="row"><label class="small" for="mMes" style="margin:0">Mes</label><select id="mMes" class="inp sm"></select><input id="mAnio" type="number" class="inp sm" style="width:96px" aria-label="Año"></div>
+      <div class="steps-h" id="mSteps"><button data-s="1" class="on"><i>1</i>Archivos</button><button data-s="2"><i>2</i>Revisión</button><button data-s="3"><i>3</i>Textos del informe</button><button data-s="4"><i>4</i>Descargas</button></div>
+     </div>
+    </div>
+
+    <!-- paso 1 -->
+    <div class="mstep" id="m1">
+     <div class="g2e">
+      <div class="card"><span class="lbl">Archivos del mes</span>
+       <div class="drop" id="mDrop"><input type="file" id="mFile" multiple accept=".xls,.xlsx,.docx,.jpg,.jpeg,.png" aria-label="Seleccionar archivos">
+        <div class="ic">⇪</div><b>Arrastra aquí todos los archivos</b><span class="small muted">en cualquier orden · el sistema reconoce cada uno</span></div>
+       <div class="slots" id="mSlots"></div>
+      </div>
+      <div class="card"><span class="lbl">¿Qué necesito?</span>
+       <ul class="steps" style="max-width:none">
+        <li><span class="ic2">FL</span><div><b>Fuerza laboral</b> del mes (obligatorio): clasifica LOCAL / REGIONAL / NACIONAL / EXTRANJERO y calcula las horas hombre.</div></li>
+        <li><span class="ic2">A</span><div><b>Anexos del mes anterior</b> (recomendado): trae los acumulados del año. Si ya guardaste el mes anterior aquí, se toman de Supabase.</div></li>
+        <li><span class="ic2">CE</span><div><b>ConsultaEvento</b> (accidentes e incidentes del mes) e <b>INPListaExcel</b> (inspecciones planeadas).</div></li>
+        <li><span class="ic2">%</span><div><b>CPI</b>: los CPI de cada área, o el CPI consolidado. Opcional: el informe de salud e higiene (.docx) y fotos de higiene.</div></li>
+       </ul>
+      </div>
+     </div>
+     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-gold" id="mGo1" disabled>Calcular y revisar →</button></div>
+    </div>
+
+    <!-- paso 2 -->
+    <div class="mstep hide" id="m2">
+     <div id="mWarn"></div>
+     <div class="kpis" id="mKpis"></div>
+     <div class="card"><h3 class="ttl">Accidentes e incidentes del mes <small>revisa la clase, la empresa y el tipo (Tabla 9/10 del Anexo 31)</small></h3><div id="mEv"></div>
+      <div class="row" style="margin-top:8px"><button class="btn btn-line small" id="mEvAdd">＋ Agregar evento</button></div></div>
+     <div class="card" id="mA30c"><h3 class="ttl">Anexo 30 · análisis de accidentes incapacitantes</h3><div id="mA30"></div></div>
+     <div class="card"><h3 class="ttl">Anexo A · fuerza laboral por empresa <small id="mAinfo"></small></h3><div class="tscroll"><table class="tbl tsm" id="mA"></table></div></div>
+     <div class="card"><h3 class="ttl">Horas hombre y empresas del cuadro acumulado <small id="mHHinfo"></small></h3><div class="tscroll" style="max-height:420px"><table class="tbl tsm" id="mHH"></table></div>
+      <p class="small muted" id="mExcl" style="margin:10px 0 0"></p></div>
+     <div class="card" id="mSexC"><h3 class="ttl">Personal sin sexo en la fuerza laboral <small>sugerido por el nombre · corrige si hace falta</small></h3><div class="tscroll" style="max-height:300px"><table class="tbl tsm" id="mSex"></table></div></div>
+     <div class="g2e">
+      <div class="card"><h3 class="ttl">Inspecciones planeadas <small id="mInsInfo"></small></h3><div id="mIns"></div></div>
+      <div class="card"><h3 class="ttl">CPI del mes <small id="mCpiInfo"></small></h3><div id="mCpi"></div></div>
+     </div>
+     <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn btn-line" data-go="1">← Archivos</button><button class="btn btn-gold" data-go="3">Textos del informe →</button></div>
+    </div>
+
+    <!-- paso 3 -->
+    <div class="mstep hide" id="m3">
+     <div class="card"><h3 class="ttl">Firma y datos generales</h3>
+      <div class="g3"><div><label class="small" for="tFirm">Presentado por</label><input id="tFirm" class="inp sm"></div><div><label class="small" for="tCargo">Cargo</label><input id="tCargo" class="inp sm"></div><div><label class="small" for="tCpiTxt">Texto del CPI</label><input id="tCpiTxt" class="inp sm"></div></div>
+      <div class="g4" style="margin-top:10px"><div><label class="small" for="tDap">Daños a la propiedad (mes)</label><input id="tDap" type="number" class="inp sm" value="0"></div><div><label class="small" for="tDapA">Daños a la propiedad (acum.)</label><input id="tDapA" type="number" class="inp sm" value="0"></div>
+       <div><label class="small" for="tEo">Enfermedades ocup. (mes)</label><input id="tEo" type="number" class="inp sm" value="0"></div><div><label class="small" for="tEoA">Enfermedades ocup. (acum.)</label><input id="tEoA" type="number" class="inp sm" value="0"></div></div>
+     </div>
+     <div id="mTextos"></div>
+     <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn btn-line" data-go="2">← Revisión</button><button class="btn btn-gold" data-go="4">Descargas →</button></div>
+    </div>
+
+    <!-- paso 4 -->
+    <div class="mstep hide" id="m4">
+     <div class="card"><h3 class="ttl">Entregables del mes <small id="mDlInfo"></small></h3>
+      <div class="dlgrid" id="mDl"></div>
+      <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn btn-gold grow" id="mZip">⬇ Descargar todo (.zip)</button><button class="btn btn-line" id="mSave">💾 Guardar en Supabase</button></div>
+      <div class="small" id="mMsg" role="status" style="margin-top:10px;min-height:1.4em"></div>
+     </div>
+     <div class="g2e"><div class="card"><h3 class="ttl">CPI del mes por área</h3><img id="cpiImg1" alt="Gráfico CPI por área" class="chartimg"></div><div class="card"><h3 class="ttl">CPI del año</h3><img id="cpiImg2" alt="Gráfico CPI anual" class="chartimg"></div></div>
+     <div class="row" style="margin-top:14px"><button class="btn btn-line" data-go="3">← Textos del informe</button></div>
+    </div>
+   </section>
+
+   <!-- ======================= HISTORIAL ======================= -->
+   <section class="tab hide" id="t-historial">
+    <div class="g2e">
+     <div class="card"><h3 class="ttl">Informes mensuales <small id="hMinfo"></small></h3><div id="hMen"></div></div>
+     <div class="card"><h3 class="ttl">Reportes semanales <small id="hSinfo"></small></h3><div id="hSem"></div></div>
+    </div>
+   </section>
+
+   <!-- ======================= CONFIG ======================= -->
+   <section class="tab hide" id="t-config">
+    <div class="g2e">
+     <div class="card"><h3 class="ttl">Informe semanal</h3>
+      <span class="lbl">Plazos de atención por nivel de riesgo (días)</span><div class="plz" id="plz"></div>
+      <p class="small muted" style="margin:8px 0 0">Un hallazgo abierto cuenta como "fuera de plazo" cuando sus días superan este valor.</p>
+      <span class="lbl" style="margin-top:16px">Nombres cortos de empresas en el gráfico</span>
+      <div class="cfgt" style="max-height:220px"><table class="tbl"><thead><tr><th>En Safety HOC</th><th>En el reporte</th><th></th></tr></thead><tbody id="cCortos"></tbody></table></div>
+      <button class="btn btn-line small" id="cCortoAdd" style="margin-top:8px">＋ Agregar</button>
+     </div>
+     <div class="card"><h3 class="ttl">Informe mensual</h3>
+      <span class="lbl">Visitas que no suman horas hombre</span>
+      <input id="cExcl" class="inp sm" placeholder="OSINERGMIN, SUNAFIL, …">
+      <p class="small muted" style="margin:6px 0 14px">Fiscalizaciones de autoridades. Separa con comas.</p>
+      <span class="lbl">RUC y nombre oficial de empresas (Anexo A)</span>
+      <div class="cfgt" style="max-height:260px"><table class="tbl"><thead><tr><th>Nombre en el Anexo A</th><th>RUC</th><th></th></tr></thead><tbody id="cRucs"></tbody></table></div>
+      <button class="btn btn-line small" id="cRucAdd" style="margin-top:8px">＋ Agregar empresa</button>
+      <span class="lbl" style="margin-top:16px">Población por área para el CPI</span><div class="g4" id="cPob"></div>
+     </div>
+    </div>
+    <div class="card"><h3 class="ttl">Personal de compañía y su área <small id="pInfo">para el gráfico de hallazgos por área</small></h3>
+     <input id="q" class="inp sm" placeholder="🔎 Buscar persona o área…" style="margin-bottom:10px">
+     <div class="cfgt"><table class="tbl"><thead><tr><th>Nombre</th><th>Área</th><th></th></tr></thead><tbody id="pTb"></tbody></table></div>
+     <button class="btn btn-line small" id="addP" style="margin-top:10px">＋ Agregar persona</button>
+     <p class="small muted" id="cfgDonde" style="margin:10px 0 0"></p>
+    </div>
+   </section>
+
+  </div>
+ </main>
+</div>
+
+<div class="modal hide" id="mLogin"><form class="box" id="fLogin">
+ <h3>Iniciar <span style="color:var(--gold)">sesión</span></h3>
+ <p class="small muted" style="margin:0 0 14px">Misma cuenta de Seguridad Industrial del panel de evaluaciones. Con sesión, los informes y la configuración se guardan en Supabase.</p>
+ <label class="lbl" for="mail">Correo</label><input id="mail" type="email" class="inp" autocomplete="username" placeholder="cuenta@gmail.com">
+ <label class="lbl" for="pin" style="margin-top:12px">Contraseña</label><input id="pin" type="password" class="inp" autocomplete="current-password" placeholder="••••••••">
+ <div class="row" style="margin-top:16px"><button type="button" class="btn btn-line grow" id="bCancel">Cancelar</button><button class="btn btn-gold grow" id="bLogin">Ingresar</button></div>
+</form></div>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/pizzip.min.js"></script>
+<script src="lib/docxtemplater.min.js"></script>
+<script src="js/xlsxpatch.js"></script>
+<script src="js/hoc-engine.js"></script>
+<script src="js/semanal.js"></script>
+<script src="js/mensual.js"></script>
+<script src="js/mensual-xlsx.js"></script>
+<script src="js/docgen.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
