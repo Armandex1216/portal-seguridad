@@ -1,17 +1,75 @@
 {
   "redirects": [
-    { "source": "/presentaciones", "destination": "/presentaciones/", "permanent": false },
-    { "source": "/evaluaciones", "destination": "/evaluaciones/", "permanent": false }
+    {
+      "source": "/presentaciones",
+      "destination": "/presentaciones/",
+      "permanent": false
+    },
+    {
+      "source": "/evaluaciones",
+      "destination": "/evaluaciones/",
+      "permanent": false
+    },
+    {
+      "source": "/informes",
+      "destination": "/informes/",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    { "source": "/presentaciones/", "destination": "https://diapositivas-seguridad.vercel.app/" },
-    { "source": "/presentaciones/:path*", "destination": "https://diapositivas-seguridad.vercel.app/:path*" },
-    { "source": "/evaluaciones/", "destination": "https://examenes-seguridad-industrial.vercel.app/" },
-    { "source": "/evaluaciones/:path*", "destination": "https://examenes-seguridad-industrial.vercel.app/:path*" }
+    {
+      "source": "/presentaciones/",
+      "destination": "https://diapositivas-seguridad.vercel.app/"
+    },
+    {
+      "source": "/presentaciones/:path*",
+      "destination": "https://diapositivas-seguridad.vercel.app/:path*"
+    },
+    {
+      "source": "/evaluaciones/",
+      "destination": "https://examenes-seguridad-industrial.vercel.app/"
+    },
+    {
+      "source": "/evaluaciones/:path*",
+      "destination": "https://examenes-seguridad-industrial.vercel.app/:path*"
+    }
   ],
   "headers": [
-    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-    { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
-    { "source": "/manifest.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }] }
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
+    },
+    {
+      "source": "/informes/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    }
   ]
 }

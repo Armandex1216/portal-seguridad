@@ -1,6 +1,6 @@
 /* Service worker del portal: solo guarda la pantalla de inicio.
-   No toca /presentaciones/ ni /evaluaciones/ (cada módulo maneja lo suyo). */
-const CACHE = 'portal-v1';
+   No toca /presentaciones/, /evaluaciones/ ni /informes/ (cada módulo maneja lo suyo). */
+const CACHE = 'portal-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'favicon.ico',
   'assets/img/logo-hochschild.png', 'assets/img/portada.jpg', 'assets/img/icono-examen.svg',
   'assets/icons/icon-32.png', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png'];
@@ -11,7 +11,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Pro
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (/^\/(presentaciones|evaluaciones)(\/|$)/.test(u.pathname)) return; // módulos: pasan directo
+  if (/^\/(presentaciones|evaluaciones|informes)(\/|$)/.test(u.pathname)) return; // módulos: pasan directo
   // Red primero, caché si no hay internet
   e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; })
     .catch(() => caches.match(e.request).then(r => r || caches.match('./'))));
