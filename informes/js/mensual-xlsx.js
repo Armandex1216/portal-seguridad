@@ -16,7 +16,7 @@ function retitular(S, mes, anio, maxRow) {
       const ref = c.getAttribute('r'); const v = S.get(ref);
       if (typeof v !== 'string') continue;
       if (RX_MES.test(v)) { const nv = v.replace(RX_MES, (m, a, b) => (a === a.toUpperCase() ? MESES[mes - 1] : cap(MESES[mes - 1])) + b + anio); if (nv !== v) S.set(ref, nv); }
-      else if (MESES.includes(key(v)) || key(v) === 'SEPTIEMBRE') S.set(ref, MESES[mes - 1]);
+      else if (MESES.includes(key(v)) || ['SEPTIEMBRE', 'AGSOTO', 'SETIEMRE', 'OCTUBE', 'NOVIEMRE'].includes(key(v))) S.set(ref, MESES[mes - 1]);
       else if (/^A[NÑ]O\s*:?$/.test(key(v).replace('Ñ', 'N'))) { /* año en la celda siguiente */ }
     }
   }
@@ -110,7 +110,7 @@ function escribirAnexos(buf, mdl, extra) {
     }
     if (k === 'ANEXO 28') {
       const S = wb.sheet(s.name); retitular(S, mes, anio, 12);
-      let R = rango(S, 'C', 12); R = asegurar(wb, s.name, R, filas.length);
+      let R = rango(S, 'C', 12); retitular(S, mes, anio, R.start - 1); R = asegurar(wb, s.name, R, filas.length);
       for (let r = R.start; r <= R.end; r++) {
         const f = filas[r - R.start];
         if (!f) { for (let c = 2; c <= 21; c++) S.set(C(c) + r, null); continue; }

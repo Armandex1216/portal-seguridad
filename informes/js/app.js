@@ -552,6 +552,8 @@ function renderRevision() {
   if (MS.cpi && MS.cpi.resultado == null) w.push('No hay CPI de áreas para este mes: carga los CPI o escribe el resultado a mano.');
   if (!MS.sh.ce) w.push('Sin ConsultaEvento: agrega a mano los accidentes e incidentes del mes, si los hubo.');
   if (!MS.sh.inp) w.push('Sin INPListaExcel: las inspecciones quedan en cero (puedes escribirlas a mano).');
+  const otroMes = MS.sh.cpiAreas.filter(c => { const k = key(c.mes || ''); const mi = M.MESES.findIndex(x => k.includes(x)); return mi >= 0 && mi + 1 !== MS.mes; });
+  if (otroMes.length) w.push('CPI de otro mes: ' + otroMes.map(c => c.area + ' (' + c.mes + ')').join(', ') + '. Carga los CPI de ' + M.mesCap(MS.mes) + '.');
   const ev = X.eventos.filter(e => e.clase === 'ATP' && !e.dias); if (ev.length) w.push(ev.length + ' accidente(s) con tiempo perdido sin días perdidos: escríbelos para el índice de severidad.');
   $('#mWarn').innerHTML = '<div class="okbox"><b>' + esc(M.UNIDADES[MS.unidad].nombre) + ' · acumulados del año</b>Tomados de: ' + esc(X.previoFuente) + '</div>' + (w.length ? '<div class="warnbox"><b>Revisa antes de descargar</b><ul>' + w.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '');
   $('#mKpis').innerHTML = [
