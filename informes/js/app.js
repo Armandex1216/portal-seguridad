@@ -405,24 +405,26 @@ function renderSlotsM() {
       slot('PAL', 'Fuerza laboral Pallancata', P.fl ? esc(P.fl.name) : 'Hojas: CIA, HC EECC, visitas y eventuales', !!P.fl, 'PALLANCATA:fl', true),
       slot('SEL', 'Fuerza laboral Selene', S.fl ? esc(S.fl.name) : 'Hojas: CIA, HC EECC, visitas y eventuales', !!S.fl, 'SELENE:fl', true)]) +
     g('📁 CPI · CPIs del mes', [slot('CPI', 'CPI de las áreas', nA ? nA + ' de 10 áreas: ' + esc(sh.cpiAreas.map(c => c.area).join(', ')) : 'Los 10 archivos "CPI - ÁREA - MES"', nA >= 10, nA ? 'sh:cpiAreas' : '', true)]) +
-    g('📁 INDICADORES', [slot('INP', 'Inspecciones (INPListaExcel)', sh.inp ? esc(sh.inp.names.join(', ')) + ' · ' + nf(sh.inp.rows.length) + ' inspecciones' : 'Exportación de inspecciones de Safety HOC', !!sh.inp, 'sh:inp', true)]) +
+    g('📁 INDICADORES · Safety HOC', [slot('INP', 'Inspecciones (INPListaExcel)', sh.inp ? esc(sh.inp.names.join(', ')) + ' · ' + nf(sh.inp.rows.length) + ' inspecciones' : 'Exportación de inspecciones de Safety HOC', !!sh.inp, 'sh:inp', true),
+      slot('CE', 'ConsultaEvento del año', sh.ce ? esc(sh.ce.name) + ' · ' + nf(sh.ce.rows.length) + ' registros' : 'Todo el año: accidentes e incidentes del mes y control de acumulados', !!sh.ce, 'sh:ce', true)]) +
     g('📁 Informe de salud e higiene', [
       slot('W', 'Informe de salud (Word)', sh.salud ? esc(sh.salud.name) : 'Resumen, exámenes, capacitación, ausentismo y conclusiones', !!sh.salud, 'sh:salud', true),
       slot('P', 'Presentación (PPT)', sh.ppt ? esc(sh.ppt.name) + ' · ' + sh.ppt.higiene.length + ' tabla(s) de higiene' : 'Tablas de monitoreo de gases para higiene industrial', !!sh.ppt, 'sh:ppt', true)]) +
     g('Opcionales', [
-      slot('CE', 'ConsultaEvento (Safety HOC)', sh.ce ? esc(sh.ce.name) : 'Trae los accidentes e incidentes del mes; si no, se agregan a mano', !!sh.ce, 'sh:ce'),
       slot('A', 'Anexos del mes anterior', [P.anexos && 'Pallancata', S.anexos && 'Selene'].filter(Boolean).join(' · ') || 'Para los acumulados del año. Si no, Supabase o la plantilla', !!(P.anexos || S.anexos)),
       slot('IND', 'Indicadores del mes anterior', [P.indic && 'Pallancata', S.indic && 'Selene'].filter(Boolean).join(' · ') || 'Si no, Supabase o la plantilla', !!(P.indic || S.indic)),
       slot('COF', 'CPI consolidado anterior', sh.cpiFinal ? esc(sh.cpiFinal.name) : 'Trae el historial de CPI del año', !!sh.cpiFinal, 'sh:cpiFinal')]);
-  $('#mGo1').disabled = !(P.fl || S.fl);
-  const falta = []; if (!P.fl) falta.push('fuerza laboral de Pallancata'); if (!S.fl) falta.push('fuerza laboral de Selene'); if (nA < 10) falta.push((10 - nA) + ' CPI de área'); if (!sh.inp) falta.push('INPListaExcel'); if (!sh.salud) falta.push('informe de salud (Word)'); if (!sh.ppt) falta.push('PPT de salud e higiene');
-  $('#mFalta').innerHTML = falta.length ? 'Falta: ' + esc(falta.join(' · ')) : '<span style="color:var(--ok)">✓ Están todos los documentos obligatorios.</span>';
+  const falta = []; if (!P.fl) falta.push('fuerza laboral de Pallancata'); if (!S.fl) falta.push('fuerza laboral de Selene'); if (nA < 10) falta.push((10 - nA) + ' CPI de área'); if (!sh.inp) falta.push('INPListaExcel'); if (!sh.ce) falta.push('ConsultaEvento del año'); if (!sh.salud) falta.push('informe de salud (Word)'); if (!sh.ppt) falta.push('PPT de salud e higiene');
+  $('#mGo1').disabled = falta.length > 0;
+  $('#mGoIgual').classList.toggle('hide', !falta.length || !(P.fl || S.fl));
+  $('#mFalta').innerHTML = falta.length ? '<span style="color:var(--bad)">Falta: ' + esc(falta.join(' · ')) + '</span>' : '<span style="color:var(--ok)">✓ Están todos los documentos obligatorios.</span>';
 }
 $('#mSlots').addEventListener('click', e => { const k = e.target.dataset.unset; if (!k) return; const [a, b] = k.split(':');
   if (a === 'sh') { if (b === 'cpiAreas') MS.sh.cpiAreas = []; else delete MS.sh[b]; if (b === 'ce') for (const u of UNI) U(u).eventos = null; if (b === 'salud') for (const u of UNI) U(u).textos = null; }
   else delete U(a).files[b];
   MS.listo = false; renderSlotsM(); });
 $('#mGo1').onclick = () => irPaso(2);
+$('#mGoIgual').onclick = () => { if (confirm('Faltan documentos obligatorios. ¿Calcular igual? Lo que falte quedará en cero o para llenar a mano.')) irPaso(2); };
 
 /* ---- informe de salud e higiene (.docx) ---- */
 async function leerSalud(bytes) {
@@ -472,7 +474,7 @@ async function calcular() {
     for (const u of unidadesConFL()) { const X = U(u); if (!X.textos) X.textos = textosIniciales(u); }
     MS.listo = true;
   } catch (e) { console.error(e); toast('Error al calcular: ' + e.message, 'err'); MS.listo = false; }
-  b.disabled = !unidadesConFL().length; b.textContent = t0;
+  b.textContent = t0; renderSlotsM();
 }
 async function calcUnidad(u) {
   const X = U(u);
@@ -489,9 +491,10 @@ async function calcUnidad(u) {
     if (g) { if (!MS.sh.ce) X.eventos = g; else for (const e of X.eventos) { const o = g.find(x => x.codigo === e.codigo); if (o) Object.assign(e, { clase: o.clase, empresa: o.empresa, tipoTabla: o.tipoTabla, dias: o.dias }); } }
   }
   X.model = M.construirMes(u, MS.anio, MS.mes, { fl: X.fl, previo, eventos: X.eventos }, cfgMensual(u));
-  const ins = MS.sh.inp ? M.inspecciones(MS.sh.inp.rows, u, MS.anio, MS.mes) : { lista: [], realizadas: 0, observaciones: 0, levantadas: 0, enProceso: 0 };
+  const ins = MS.sh.inp ? M.inspecciones(MS.sh.inp.rows, u, MS.anio, MS.mes) : { lista: [], observacionesLista: [], realizadas: 0, observaciones: 0, levantadas: 0, enProceso: 0 };
   const gi = X.guardado && X.guardado.insp;
-  X.insp = Object.assign({ realizadas: ins.realizadas, observaciones: ins.observaciones, A: 0, M: 0, B: ins.observaciones, levA: 0, procA: 0, levM: 0, procM: 0, levB: ins.levantadas, procB: ins.enProceso }, (!MS.sh.inp && gi) ? gi : {});
+  X.inspObs = ins.observacionesLista; X.clases = Object.assign({}, (X.guardado && X.guardado.clases) || {}, X.clases || {});
+  X.insp = MS.sh.inp ? Object.assign({ realizadas: ins.realizadas, observaciones: ins.observaciones }, M.conteoClases(X.inspObs, X.clases)) : Object.assign({ realizadas: 0, observaciones: 0, A: 0, M: 0, B: 0, levA: 0, procA: 0, levM: 0, procM: 0, levB: 0, procB: 0 }, gi || {});
   X.inspLista = ins.lista;
   if (X.anexo30.length !== X.eventos.filter(e => e.clase === 'ATP').length) syncA30(u);
 }
@@ -548,14 +551,23 @@ function syncA30(u) {
 const CLS = Object.entries(M.CLASES);
 function renderRevision() {
   const X = U(), m = X.model; if (!m) return; const T = m.T;
-  const w = m.warn.slice();
+  const info = m.warn.filter(x => /sin sexo/.test(x)).map(x => x.replace(' Revísalos en la tabla de personal sin sexo.', ''));
+  const w = m.warn.filter(x => !/sin sexo/.test(x));
+  if (MS.sh.ce) {
+    const ey = M.eventosAnio(MS.sh.ce.rows, MS.unidad, MS.anio, MS.mes), dif = [];
+    if (ey.INC !== T.incA) dif.push('incidentes ' + T.incA + ' vs ' + ey.INC);
+    if (ey.LEVE !== T.leveA) dif.push('accidentes leves ' + T.leveA + ' vs ' + ey.LEVE);
+    if (ey.ATP !== T.incapA) dif.push('con tiempo perdido ' + T.incapA + ' vs ' + ey.ATP);
+    if (ey.MORTAL !== T.mortalA) dif.push('mortales ' + T.mortalA + ' vs ' + ey.MORTAL);
+    if (dif.length) w.push('Acumulado del año distinto a Safety HOC (anexos vs ConsultaEvento): ' + dif.join(' · ') + '. Revisa la clase de los eventos o los anexos del mes anterior.');
+  }
   if (MS.cpi && MS.cpi.resultado == null) w.push('No hay CPI de áreas para este mes: carga los CPI o escribe el resultado a mano.');
-  if (!MS.sh.ce) w.push('Sin ConsultaEvento: agrega a mano los accidentes e incidentes del mes, si los hubo.');
+  if (!MS.sh.ce) w.push('Falta el ConsultaEvento del año: los accidentes e incidentes del mes no se cargaron.');
   if (!MS.sh.inp) w.push('Sin INPListaExcel: las inspecciones quedan en cero (puedes escribirlas a mano).');
   const otroMes = MS.sh.cpiAreas.filter(c => { const k = key(c.mes || ''); const mi = M.MESES.findIndex(x => k.includes(x)); return mi >= 0 && mi + 1 !== MS.mes; });
   if (otroMes.length) w.push('CPI de otro mes: ' + otroMes.map(c => c.area + ' (' + c.mes + ')').join(', ') + '. Carga los CPI de ' + M.mesCap(MS.mes) + '.');
   const ev = X.eventos.filter(e => e.clase === 'ATP' && !e.dias); if (ev.length) w.push(ev.length + ' accidente(s) con tiempo perdido sin días perdidos: escríbelos para el índice de severidad.');
-  $('#mWarn').innerHTML = '<div class="okbox"><b>' + esc(M.UNIDADES[MS.unidad].nombre) + ' · acumulados del año</b>Tomados de: ' + esc(X.previoFuente) + '</div>' + (w.length ? '<div class="warnbox"><b>Revisa antes de descargar</b><ul>' + w.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '');
+  $('#mWarn').innerHTML = '<div class="okbox"><b>' + esc(M.UNIDADES[MS.unidad].nombre) + ' · acumulados del año</b>Tomados de: ' + esc(X.previoFuente) + '</div>' + (info.length ? '<div class="okbox"><b>Sexo asignado por el nombre</b>' + esc(info.join(' ')) + ' Puedes cambiarlo abajo si alguno no corresponde.</div>' : '') + (w.length ? '<div class="warnbox"><b>Revisa antes de descargar</b><ul>' + w.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '');
   $('#mKpis').innerHTML = [
     ['dk', 'Trabajadores', nf(T.emp + T.obr), 'Emp. ' + nf(T.emp) + ' · Obr. ' + nf(T.obr)], ['', 'Horas hombre del mes', nf(T.hh), 'Acumulado ' + nf(T.hhA)],
     ['', 'Índice de frecuencia', T.IF.toFixed(2), 'Acum. ' + T.IFA.toFixed(2)], ['', 'Índice de severidad', T.IS.toFixed(2), 'Acum. ' + T.ISA.toFixed(2)],
@@ -605,11 +617,19 @@ function renderA30() {
 }
 function renderInsp() {
   const X = U(), i = X.insp; const f = (k, l) => '<div><label class="small" for="in_' + k + '">' + l + '</label><input type="number" min="0" class="inp sm" id="in_' + k + '" data-in="' + k + '" value="' + (i[k] || 0) + '"></div>';
-  $('#mInsInfo').textContent = MS.sh.inp ? X.inspLista.length + ' planeadas de ' + M.UNIDADES[MS.unidad].nombre + ' · observaciones contadas en PROBLEMA' : 'sin INPListaExcel';
-  $('#mIns').innerHTML = '<div class="g3">' + f('realizadas', 'Inspecciones realizadas') + f('observaciones', 'N° de observaciones') + '<div></div>' + f('A', 'Clase A') + f('M', 'Clase M') + f('B', 'Clase B') + f('levA', 'A levantadas') + f('levM', 'M levantadas') + f('levB', 'B levantadas') + f('procA', 'A en proceso') + f('procM', 'M en proceso') + f('procB', 'B en proceso') + '</div>' +
-    '<p class="small muted" style="margin:8px 0 0">El INP no trae la clase A/M/B: por defecto todo va a B. Ajusta si corresponde.</p>' +
-    (X.inspLista.length ? '<details style="margin-top:8px"><summary class="small">Ver inspecciones</summary><div class="tscroll" style="max-height:220px;margin-top:6px"><table class="tbl tsm"><thead><tr><th>Código</th><th>Área</th><th>Fecha</th><th class="n">Obs.</th><th class="n">Cerradas</th></tr></thead><tbody>' + X.inspLista.map(x => '<tr><td>' + esc(x.codigo) + '</td><td>' + esc(x.area) + '</td><td>' + esc(x.fecha) + '</td><td class="n">' + x.obs + '</td><td class="n">' + x.cerradas + '</td></tr>').join('') + '</tbody></table></div></details>' : '');
+  $('#mInsInfo').textContent = MS.sh.inp ? X.inspLista.length + ' planeadas · ' + X.inspObs.length + ' observaciones (celda PROBLEMA)' : 'sin INPListaExcel';
+  const tabla = X.inspObs.length ? '<span class="lbl" style="margin-top:12px">Clase de cada observación <small class="muted" style="text-transform:none;letter-spacing:0">el INP no la trae · por defecto B</small></span>' +
+    '<div class="row" style="gap:6px;margin-bottom:6px"><button class="btn btn-line mini" data-todas="B">Todas B</button><button class="btn btn-line mini" data-todas="M">Todas M</button></div>' +
+    '<div class="tscroll" style="max-height:340px"><table class="tbl tsm"><thead><tr><th>Inspección</th><th>Observación</th><th>Estado</th><th>Clase</th></tr></thead><tbody>' +
+    X.inspObs.map(o => { const c = X.clases[o.id] || 'B'; return '<tr><td><b>' + esc(o.codigo.replace(/^.*-(\d+)$/, '$1')) + '</b><br><small>' + esc(o.area) + '</small></td><td><small>' + o.n + '. ' + esc(o.texto.slice(0, 160)) + '</small></td><td>' + (o.cerrada ? '<span class="tag tag-ok">levantada</span>' : '<span class="tag tag-warn">en proceso</span>') + '</td><td><div class="seg segs" role="group">' +
+      ['A', 'M', 'B'].map(k => '<button data-cl="' + esc(o.id) + '" data-v="' + k + '" class="' + (c === k ? 'on' : '') + '">' + k + '</button>').join('') + '</div></td></tr>'; }).join('') + '</tbody></table></div>' : '';
+  $('#mIns').innerHTML = '<div class="g3">' + f('realizadas', 'Inspecciones realizadas') + f('observaciones', 'N° de observaciones') + '<div></div>' + f('A', 'Clase A') + f('M', 'Clase M') + f('B', 'Clase B') + f('levA', 'A levantadas') + f('levM', 'M levantadas') + f('levB', 'B levantadas') + f('procA', 'A en proceso') + f('procM', 'M en proceso') + f('procB', 'B en proceso') + '</div>' + tabla;
 }
+$('#mIns').addEventListener('click', e => {
+  const X = U(); const b = e.target.closest('[data-cl],[data-todas]'); if (!b) return;
+  if (b.dataset.todas) X.inspObs.forEach(o => X.clases[o.id] = b.dataset.todas); else X.clases[b.dataset.cl] = b.dataset.v;
+  Object.assign(X.insp, M.conteoClases(X.inspObs, X.clases)); renderInsp();
+});
 $('#mIns').addEventListener('input', e => { const k = e.target.dataset.in; if (!k) return; U().insp[k] = +e.target.value || 0; });
 function renderCPI() {
   const c = MS.cpi; $('#mCpiInfo').textContent = (c.fuente || 'sin datos') + ' · común a las dos unidades';
@@ -757,7 +777,7 @@ $('#mSave').onclick = async () => {
     const datos = {
       resumen: { trabajadores: T.emp + T.obr, hh: T.hh, hhA: T.hhA, IF: T.IF, IS: T.IS, IA: T.IA, eventos: T.inc + T.incp + T.leve + T.incap + T.mortal, cpi: MS.cpi.resultado },
       previo: { anio: MS.anio, mes: MS.mes, ordenA: m.anexoA.filter(r => !r.titular).map(r => ({ nombre: r.nombre, ruc: r.ruc })), companias: m.filas.map(f => ({ nombre: f.nombre, meses: f.meses, acum: { inc: f.incA, incp: f.incpA, leve: f.leveA, incap: f.incapA, mortal: f.mortalA, dias: f.diasA, mes: { inc: f.inc, incp: f.incp, leve: f.leve, incap: f.incap, mortal: f.mortal, dias: f.dias } } })) },
-      indicadores: indicadoresMes(u), insp: X.insp, eventos: X.eventos, anexo30: X.anexo30,
+      indicadores: indicadoresMes(u), insp: X.insp, clases: X.clases, eventos: X.eventos, anexo30: X.anexo30,
       cpi: { resultado: MS.cpi.resultado, areas: MS.cpi.areas, poblacion: MS.cpi.poblacion },
       textos: X.textos, archivos: Object.fromEntries(Object.entries(X.files).filter(([k, v]) => v && v.name).map(([k, v]) => [k, v.name]))
     };

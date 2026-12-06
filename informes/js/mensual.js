@@ -306,19 +306,37 @@ function eventosMes(rows, unidadId, year, month) {
 /* ---------- Inspecciones planeadas (INPListaExcel) ---------- */
 function inspecciones(rows, unidadId, year, month) {
   const U = UNIDADES[unidadId]; const g = (o, k) => { for (const x in o) if (key(x) === key(k)) return o[x]; return ''; };
-  const lines = s => clean(String(s || '').replace(/\r/g, '')) ? String(s).replace(/\r/g, '').split('\n').map(x => x.trim()).filter(x => /^\d+\s*[.)-]/.test(x)) : [];
+  // líneas numeradas "1. …", "2) …" → {n, texto}
+  const lines = s => String(s || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(x => /^\d+\s*[.)-]/.test(x)).map(x => ({ n: +x.match(/^\d+/)[0], texto: x.replace(/^\d+\s*[.)-]\s*/, '') }));
+  const obsLista = [];
   const lst = rows.filter(r => key(g(r, 'UNIDAD/DEPENDENCIA')) === key(U.hoc) && /PLANEADA/.test(key(g(r, 'TIPO DE INSPECCION'))))
     .filter(r => { const d = parseD(g(r, 'FECHA INSPECCION') || g(r, 'FECHA INSPECCIÓN')); return d && d.getUTCFullYear() === year && d.getUTCMonth() + 1 === month; })
     .map(r => {
+      const codigo = clean(g(r, 'CODIGO') || g(r, 'CÓDIGO')), area = clean(g(r, 'AREA INSPECCIONADA') || g(r, 'ÁREA INSPECCIONADA'));
       const obs = lines(g(r, 'PROBLEMA'));
       const est = lines(g(r, 'ESTADO PLAN ACCION') || g(r, 'ESTADO PLAN ACCIÓN'));
-      const cerr = est.filter(x => /CERRAD/.test(key(x))).length;
-      return { codigo: clean(g(r, 'CODIGO') || g(r, 'CÓDIGO')), area: clean(g(r, 'AREA INSPECCIONADA') || g(r, 'ÁREA INSPECCIONADA')), fecha: clean(g(r, 'FECHA INSPECCION') || g(r, 'FECHA INSPECCIÓN')), tipo: clean(g(r, 'TIPO DE INSPECCION PLANEADA') || g(r, 'TIPO DE INSPECCIÓN PLANEADA')), estado: clean(g(r, 'ESTADO')), obs: obs.length, cerradas: Math.min(cerr, obs.length) };
+      // cada observación toma el estado de su plan de acción con el mismo número (si no hay, el estado de la inspección)
+      const cerradaInsp = /CERRAD/.test(key(g(r, 'ESTADO')));
+      obs.forEach((o, i) => { const e = est.find(x => x.n === o.n) || est[i]; const cerrada = e ? /CERRAD/.test(key(e.texto)) : cerradaInsp;
+        obsLista.push({ id: codigo + '#' + o.n, codigo, area, n: o.n, texto: o.texto, cerrada }); });
+      const cerr = obsLista.filter(x => x.codigo === codigo && x.cerrada).length;
+      return { codigo, area, fecha: clean(g(r, 'FECHA INSPECCION') || g(r, 'FECHA INSPECCIÓN')), tipo: clean(g(r, 'TIPO DE INSPECCION PLANEADA') || g(r, 'TIPO DE INSPECCIÓN PLANEADA')), estado: clean(g(r, 'ESTADO')), obs: obs.length, cerradas: cerr };
     });
-  const obs = lst.reduce((s, x) => s + x.obs, 0), lev = lst.reduce((s, x) => s + x.cerradas, 0);
-  return { lista: lst, realizadas: lst.length, observaciones: obs, levantadas: lev, enProceso: obs - lev };
+  const obs = obsLista.length, lev = obsLista.filter(x => x.cerrada).length;
+  return { lista: lst, observacionesLista: obsLista, realizadas: lst.length, observaciones: obs, levantadas: lev, enProceso: obs - lev };
 }
-
+/* conteos por clase a partir de la clasificación de cada observación ({id: 'A'|'M'|'B'}) */
+function conteoClases(obsLista, clases) {
+  const r = { A: 0, M: 0, B: 0, levA: 0, levM: 0, levB: 0, procA: 0, procM: 0, procB: 0 };
+  for (const o of obsLista) { const c = (clases && clases[o.id]) || 'B'; r[c]++; if (o.cerrada) r['lev' + c]++; else r['proc' + c]++; }
+  return r;
+}
+/* incidentes/accidentes del año hasta el mes, por clase (para cruzar con los acumulados) */
+function eventosAnio(rows, unidadId, year, month) {
+  const out = { INC: 0, INCP: 0, LEVE: 0, ATP: 0, MORTAL: 0, DAP: 0, NO: 0 };
+  for (let m = 1; m <= month; m++) for (const e of eventosMes(rows, unidadId, year, m)) out[e.clase]++;
+  return out;
+}
 /* ---------- CPI ---------- */
 /* CPI de un área. Usa la hoja resumen del mes ("FORMATO DE PUNTUACIÓN POR ÁREAS : AREA Y EC."), que ya pondera
    el área con su contratista (p. ej. Mantenimiento 90 % + MITTA 10 %) y trae la población. Si no existe, usa la primera hoja. */
@@ -427,6 +445,6 @@ function construirMes(unidadId, year, month, ent, cfg) {
 }
 
 const api = { RUCS, EXCLUIR_VISITAS, MESES, mesNom, mesCap, diasMes, UNIDADES, TITULAR, CLASES, CPI_AREAS, COLS16, key, clean, num, parseD, deptoDe, clasificar, score, matchEmpresa, esTitular,
-  leerFuerzaLaboral, anexoA, horasHombre, leerAnexosPrevios, eventosMes, inspecciones, leerCpiArea, leerCpiFinal, areaCpiIdx, cpiPonderado, totales28, construirMes, aoaOf, findSheet };
+  leerFuerzaLaboral, anexoA, horasHombre, leerAnexosPrevios, eventosMes, eventosAnio, inspecciones, conteoClases, leerCpiArea, leerCpiFinal, areaCpiIdx, cpiPonderado, totales28, construirMes, aoaOf, findSheet };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Mensual = api;
 })(typeof window !== 'undefined' ? window : globalThis);
