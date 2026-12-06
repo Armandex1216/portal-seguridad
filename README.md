@@ -8,7 +8,7 @@ Un solo sitio, sin usuario ni contraseña, con los módulos de Seguridad Industr
 | `/presentaciones/` | Diapositivas de Seguridad | `DIAPOSITIVAS-SEGURIDAD-` | diapositivas-seguridad.vercel.app |
 | `/evaluaciones/` | Evaluación de Inducción Específica (rendir examen) | `Examenes-Seguridad-Industrial` | examenes-seguridad-industrial.vercel.app |
 | `/evaluaciones/admin` | Panel del evaluador | `Examenes-Seguridad-Industrial` | examenes-seguridad-industrial.vercel.app/admin |
-| `/informes/` | Informes de Seguridad (semanal, mensual, anexos MEM, CPI) | `Informes-Seguridad` | incluido en este repo (carpeta `informes/`) |
+| `/informes/` | Informes de Seguridad (semanal, mensual, anexos MEM, CPI) | `Informes-Seguridad` | https://informes-seguridad.vercel.app |
 
 ## Cómo funciona
 Cada módulo sigue en su propio repo y su propio proyecto de Vercel. Este portal usa **rewrites** de Vercel (`vercel.json`) para mostrarlos bajo el mismo dominio. Al subir cambios a un módulo, el portal muestra la versión nueva sin tocar nada aquí.
@@ -27,4 +27,4 @@ El portal es instalable (PWA). En Chrome/Edge: botón **«Instalar en el escrito
 3. En `index.html` reemplazar la tarjeta «Próximamente» por la del nuevo módulo.
 
 ## Módulo Informes
-La app es estática y está copiada en `informes/` (origen: repo `Informes-Seguridad`). Para actualizarla, copia de nuevo `index.html`, `css/`, `js/`, `lib/`, `assets/` y `templates/` de ese repo a esta carpeta. Si más adelante tiene su propio proyecto de Vercel, se puede cambiar a rewrites como los otros módulos.
+Igual que los otros módulos, `/informes/` es un rewrite al despliegue de Vercel del repo `Informes-Seguridad`. Los cambios se hacen solo en ese repo: cada push a su `main` se ve en el portal sin tocar nada aquí.

@@ -32,6 +32,14 @@
     {
       "source": "/evaluaciones/:path*",
       "destination": "https://examenes-seguridad-industrial.vercel.app/:path*"
+    },
+    {
+      "source": "/informes/",
+      "destination": "https://informes-seguridad.vercel.app/"
+    },
+    {
+      "source": "/informes/:path*",
+      "destination": "https://informes-seguridad.vercel.app/:path*"
     }
   ],
   "headers": [
@@ -59,15 +67,6 @@
         {
           "key": "Content-Type",
           "value": "application/manifest+json"
-        }
-      ]
-    },
-    {
-      "source": "/informes/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache"
         }
       ]
     }
