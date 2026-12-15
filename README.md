@@ -9,6 +9,8 @@ Un solo sitio, sin usuario ni contraseña, con los módulos de Seguridad Industr
 | `/evaluaciones/` | Evaluación de Inducción Específica (rendir examen) | `Examenes-Seguridad-Industrial` | examenes-seguridad-industrial.vercel.app |
 | `/evaluaciones/admin` | Panel del evaluador | `Examenes-Seguridad-Industrial` | examenes-seguridad-industrial.vercel.app/admin |
 | `/informes/` | Informes de Seguridad (semanal, mensual, historial) | `Informes-Seguridad` | informes-seguridad.vercel.app |
+| `/cumplimiento/` | Cumplimiento DS 024 (QR) · app de campo (**en desarrollo**) | `QR-cumplimiento-de-obligaciones` | qr-cumplimiento-de-obligaciones.vercel.app |
+| `/cumplimiento/monitoreo.html` | Monitoreo DS 024 (misma cuenta que el Panel de evaluaciones) | `QR-cumplimiento-de-obligaciones` | qr-cumplimiento-de-obligaciones.vercel.app/monitoreo.html |
 
 ## Cómo funciona
 Cada módulo sigue en su propio repo y su propio proyecto de Vercel. Este portal usa **rewrites** de Vercel (`vercel.json`) para mostrarlos bajo el mismo dominio. Al subir cambios a un módulo, el portal muestra la versión nueva sin tocar nada aquí.

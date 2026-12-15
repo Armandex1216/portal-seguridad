@@ -2,7 +2,8 @@
   "redirects": [
     { "source": "/presentaciones", "destination": "/presentaciones/", "permanent": false },
     { "source": "/evaluaciones", "destination": "/evaluaciones/", "permanent": false },
-    { "source": "/informes", "destination": "/informes/", "permanent": false }
+    { "source": "/informes", "destination": "/informes/", "permanent": false },
+    { "source": "/cumplimiento", "destination": "/cumplimiento/", "permanent": false }
   ],
   "rewrites": [
     { "source": "/presentaciones/", "destination": "https://diapositivas-seguridad.vercel.app/" },
@@ -10,7 +11,9 @@
     { "source": "/evaluaciones/", "destination": "https://examenes-seguridad-industrial.vercel.app/" },
     { "source": "/evaluaciones/:path*", "destination": "https://examenes-seguridad-industrial.vercel.app/:path*" },
     { "source": "/informes/", "destination": "https://informes-seguridad.vercel.app/" },
-    { "source": "/informes/:path*", "destination": "https://informes-seguridad.vercel.app/:path*" }
+    { "source": "/informes/:path*", "destination": "https://informes-seguridad.vercel.app/:path*" },
+    { "source": "/cumplimiento/", "destination": "https://qr-cumplimiento-de-obligaciones.vercel.app/" },
+    { "source": "/cumplimiento/:path*", "destination": "https://qr-cumplimiento-de-obligaciones.vercel.app/:path*" }
   ],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portal de Seguridad Industrial · U.M. Pallancata – Selene</title>
-<meta name="description" content="Portal unificado de Seguridad Industrial: presentaciones y evaluaciones.">
+<meta name="description" content="Portal unificado de Seguridad Industrial: presentaciones, evaluaciones, informes y cumplimiento DS 024.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="assets/icons/icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
@@ -52,6 +52,9 @@ h1 span{color:var(--gold)}
 .go{background:var(--gold);color:var(--ink);font-weight:800;padding:10px 16px;border-radius:12px;font-size:14px;white-space:nowrap;text-decoration:none;transition:filter .2s}
 .go:hover{filter:brightness(1.07)}
 .go.alt{background:#fff;border:1px solid #e2d8c2}
+.dev{position:absolute;left:24px;top:22px;z-index:2;background:var(--gold);color:var(--ink);font-weight:900;font-size:12px;letter-spacing:.14em;padding:6px 11px;border-radius:999px;text-transform:uppercase;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.th-ds .big{width:32%;max-width:150px}.th-ds b{font-size:27px}
+.dev-t{display:inline-block;margin-left:6px;background:#f3e6c4;color:var(--gold3);font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 8px;border-radius:999px;vertical-align:middle;text-transform:uppercase}
 .soon{border:2px dashed #d9c79c;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;border-radius:22px;text-align:center;padding:24px}
 .soon .plus{width:74px;height:74px;border-radius:50%;background:#efe4c8;color:var(--gold3);font-size:40px;font-weight:900;display:grid;place-items:center;margin-bottom:14px}
 .soon h3{margin:0;font-size:20px;font-weight:900}.soon p{margin:6px 16px 0;font-size:14px;color:var(--mut);font-weight:600}
@@ -121,6 +124,32 @@ footer{max-width:1400px;margin:0 auto;padding:0 40px 40px;color:var(--mut);font-
       <div class="in">
         <div class="tx"><h3>Informes de Seguridad</h3><p>Semanal dominical, mensual e historial</p></div>
         <div class="acts"><a class="go" href="informes/">Abrir →</a></div>
+      </div>
+    </article>
+
+    <article class="dk">
+      <a class="th th-ev th-ds" href="cumplimiento/monitoreo.html">
+        <span class="dev">En desarrollo</span>
+        <svg class="big" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="14" fill="#1a1917"/>
+          <rect x="10" y="10" width="44" height="44" rx="6" fill="#fffbf2"/>
+          <rect x="15" y="15" width="12" height="12" rx="2" fill="none" stroke="#1a1917" stroke-width="3"/>
+          <rect x="19" y="19" width="4" height="4" fill="#1a1917"/>
+          <rect x="37" y="15" width="12" height="12" rx="2" fill="none" stroke="#1a1917" stroke-width="3"/>
+          <rect x="41" y="19" width="4" height="4" fill="#1a1917"/>
+          <rect x="15" y="37" width="12" height="12" rx="2" fill="none" stroke="#1a1917" stroke-width="3"/>
+          <rect x="19" y="41" width="4" height="4" fill="#1a1917"/>
+          <circle cx="44" cy="44" r="10" fill="#c39531"/>
+          <path d="M39.5 44.2l3.2 3.2 6-6.4" stroke="#1a1917" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <b><span>MÓDULO 04</span>Cumplimiento<br>DS 024</b>
+      </a>
+      <div class="in">
+        <div class="tx"><h3>Cumplimiento DS 024 (QR) <span class="dev-t">En desarrollo</span></h3><p>Checklists Art. 38 y 44 por QR, sin internet</p></div>
+        <div class="acts">
+          <a class="go" href="cumplimiento/monitoreo.html">Monitoreo →</a>
+          <a class="go alt" href="cumplimiento/">Abrir app</a>
+        </div>
       </div>
     </article>
 
