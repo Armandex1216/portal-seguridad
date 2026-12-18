@@ -34,9 +34,7 @@
       '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e8c97f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span class="t">Portal</span></button>' +
       '</div>';
     s.getElementById('at').onclick = function () {
-      var dentro = false;
-      try { dentro = document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
-      if (history.length > 1 && (dentro || app)) history.back();
+      if (history.length > 1) history.back();
       else location.href = '/';
     };
     s.getElementById('in').onclick = function () { location.href = '/'; };
