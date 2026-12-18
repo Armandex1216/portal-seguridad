@@ -15,6 +15,9 @@ Un solo sitio, sin usuario ni contraseña, con los módulos de Seguridad Industr
 ## Cómo funciona
 Cada módulo sigue en su propio repo y su propio proyecto de Vercel. Este portal usa **rewrites** de Vercel (`vercel.json`) para mostrarlos bajo el mismo dominio. Al subir cambios a un módulo, el portal muestra la versión nueva sin tocar nada aquí.
 
+## Botón «← Atrás · Portal» dentro de los módulos
+La app instalada no tiene botón de atrás del navegador. `middleware.js` añade `<script src="/portal-nav.js">` a cada página de un módulo, y ese script dibuja una barra flotante abajo a la izquierda con **Atrás** (pantalla anterior) y **Portal** (inicio). Aparece en la app instalada o cuando se entró desde el inicio del portal; no aparece a quien abre un módulo directo (QR de examen). Al agregar un módulo nuevo, añadirlo también a `MODULOS` y `matcher` en `middleware.js`.
+
 ## Desplegar
 1. Vercel → **Add New → Project** → importar `portal-seguridad`.
 2. Framework: **Other**. Sin comando de build. Directorio raíz: `/`.

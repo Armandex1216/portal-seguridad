@@ -1,7 +1,7 @@
 /* Service worker del portal: solo guarda la pantalla de inicio.
    No toca /presentaciones/, /evaluaciones/, /informes/ ni /cumplimiento/ (cada módulo maneja lo suyo). */
-const CACHE = 'portal-v4';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'favicon.ico',
+const CACHE = 'portal-v5';
+const FILES = ['./', 'index.html', 'portal-nav.js', 'manifest.webmanifest', 'favicon.ico',
   'assets/img/logo-hochschild.png', 'assets/img/portada.jpg', 'assets/img/icono-examen.svg',
   'assets/icons/icon-32.png', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png'];
 

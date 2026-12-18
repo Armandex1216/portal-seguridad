@@ -170,6 +170,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 40px 40px;color:var(--mut);font-
 
 <script>
 (function () {
+  try { sessionStorage.setItem('portal-nav', '1'); } catch (e) {} // muestra «← Atrás · Portal» dentro de los módulos
   const h = new Date().getHours();
   document.getElementById('saludo').textContent = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const btn = document.getElementById('inst'), tip = document.getElementById('tip');
